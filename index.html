@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BritSMP | Official Server</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--primary:#4CAF50;
+--dark:#0f172a;
+--card:#1e293b;
+--text:#cbd5e1;
+--bedrock:#2563eb;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+body{
+font-family:Montserrat,sans-serif;
+background:var(--dark);
+color:white;
+}
+
+header{
+padding:90px 20px;
+text-align:center;
+background:linear-gradient(135deg,#1e293b,#0f172a);
+}
+
+header h1{
+font-size:42px;
+text-shadow:0 0 20px rgba(76,175,80,.6);
+}
+
+header p{color:var(--text);margin:20px 0}
+
+button{
+padding:12px 20px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-weight:600;
+margin:5px;
+transition:.3s;
+}
+
+.primary{background:var(--primary);color:white}
+.primary:hover{background:#3f9142}
+
+.discord{background:#5865F2;color:white}
+.discord:hover{background:#4752C4}
+
+.container{
+max-width:1100px;
+margin:auto;
+padding:60px 20px;
+}
+
+.card{
+background:var(--card);
+padding:30px;
+border-radius:12px;
+margin-bottom:30px;
+box-shadow:0 10px 25px rgba(0,0,0,.4);
+}
+
+.section-title{
+text-align:center;
+margin-bottom:25px;
+font-size:24px;
+}
+
+.status{text-align:center;font-size:18px}
+
+.grid{
+display:grid;
+gap:20px;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+}
+
+.member-card{
+background:#0f172a;
+padding:20px;
+border-radius:10px;
+text-align:center;
+transition:.3s;
+}
+
+.member-card:hover{
+transform:translateY(-5px);
+box-shadow:0 10px 30px rgba(0,0,0,.6);
+}
+
+.member-card img{
+border-radius:8px;
+margin-bottom:10px;
+}
+
+.rule-btn{
+width:100%;
+text-align:left;
+background:#0b1220;
+color:white;
+padding:15px;
+border-radius:8px;
+border:none;
+font-weight:600;
+cursor:pointer;
+margin-bottom:5px;
+}
+
+.rule-content{
+max-height:0;
+overflow:hidden;
+transition:max-height .3s ease;
+background:#0f172a;
+padding:0 15px;
+border-radius:0 0 8px 8px;
+}
+
+.rule-content p{
+padding:15px 0;
+color:var(--text);
+}
+
+input,textarea{
+padding:12px;
+border:none;
+border-radius:6px;
+background:#0b1220;
+color:white;
+width:100%;
+}
+
+textarea{resize:none;height:100px}
+
+form{display:flex;flex-direction:column;gap:15px}
+
+.skin-display{
+text-align:center;
+margin-top:20px;
+}
+
+.skin-display img{
+margin:10px;
+border-radius:8px;
+border:2px solid var(--primary);
+}
+
+.badge{
+display:inline-block;
+padding:6px 12px;
+border-radius:20px;
+margin-top:10px;
+font-size:14px;
+}
+
+.java{background:var(--primary)}
+.bedrock{background:var(--bedrock)}
+
+.notice{margin-top:15px;color:var(--text);font-size:14px}
+
+.toast{
+position:fixed;
+bottom:20px;
+right:20px;
+background:var(--primary);
+padding:15px 20px;
+border-radius:8px;
+opacity:0;
+transition:.4s;
+}
+
+.toast.show{opacity:1}
+
+footer{
+text-align:center;
+padding:25px;
+background:#0b1120;
+color:var(--text);
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>BritSMP</h1>
+<p>UK Survival • Java + Bedrock Crossplay</p>
+<button class="primary" onclick="copyJava()">Copy Java IP</button>
+<button class="primary" onclick="copyBedrock()">Copy Bedrock IP</button>
+<button class="discord" onclick="joinDiscord()">Join Discord</button>
+</header>
+
+<div class="container">
+
+<div class="card status">
+<h2 class="section-title">Server Status</h2>
+<p id="status">Checking...</p>
+<p id="players"></p>
+<p id="playerList"></p>
+</div>
+
+<div class="card">
+<h2 class="section-title">Server Rules</h2>
+
+<button class="rule-btn" onclick="toggleRule(this)">1. Respect Everyone</button>
+<div class="rule-content"><p>No harassment or discrimination.</p></div>
+
+<button class="rule-btn" onclick="toggleRule(this)">2. No Griefing</button>
+<div class="rule-content"><p>Respect builds and property.</p></div>
+
+<button class="rule-btn" onclick="toggleRule(this)">3. No Hacking</button>
+<div class="rule-content"><p>No unfair advantages.</p></div>
+
+</div>
+
+<div class="card">
+<h2 class="section-title">Skin Finder</h2>
+
+<input type="text" id="username" placeholder="Enter Username">
+<button class="primary" onclick="showSkin()">Show Skin</button>
+
+<div class="skin-display">
+<div id="playerType"></div>
+<img id="head" width="120" style="display:none;">
+<img id="body" width="200" style="display:none;">
+<div id="notice" class="notice"></div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="section-title">Apply To Join</h2>
+<form onsubmit="submitForm(event)">
+<input required placeholder="Minecraft Username">
+<input required type="number" placeholder="Age">
+<textarea required placeholder="Why do you want to join?"></textarea>
+<button class="primary">Submit</button>
+</form>
+</div>
+
+</div>
+
+<footer>
+© 2026 BritSMP | Not affiliated with Mojang Studios or Microsoft
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const serverIP="britishensmp.falixsrv.me";
+const bedrockPort="19132";
+
+function toast(msg){
+const t=document.getElementById("toast");
+t.textContent=msg;
+t.classList.add("show");
+setTimeout(()=>t.classList.remove("show"),2500);
+}
+
+function copyJava(){
+navigator.clipboard.writeText(serverIP);
+toast("Java IP Copied!");
+}
+
+function copyBedrock(){
+navigator.clipboard.writeText(serverIP+":"+bedrockPort);
+toast("Bedrock IP Copied!");
+}
+
+function joinDiscord(){
+window.open("https://discord.gg/YOUR_INVITE","_blank");
+}
+
+function submitForm(e){
+e.preventDefault();
+toast("Application submitted!");
+}
+
+function toggleRule(btn){
+const content=btn.nextElementSibling;
+content.style.maxHeight=
+content.style.maxHeight?null:content.scrollHeight+"px";
+}
+
+async function checkServer(){
+try{
+const res=await fetch(`https://api.mcsrvstat.us/2/${serverIP}`);
+const data=await res.json();
+if(data.online){
+document.getElementById("status").innerHTML="🟢 Online";
+if(data.players){
+document.getElementById("players").innerHTML=
+`Players: ${data.players.online}/${data.players.max}`;
+if(data.players.list){
+document.getElementById("playerList").innerHTML=
+"Online: "+data.players.list.join(", ");
+}
+}
+}else{
+document.getElementById("status").innerHTML="🔴 Offline";
+}
+}catch{
+document.getElementById("status").innerHTML="Error fetching status";
+}
+}
+checkServer();
+setInterval(checkServer,60000);
+
+async function showSkin(){
+const username=document.getElementById("username").value.trim();
+const head=document.getElementById("head");
+const body=document.getElementById("body");
+const type=document.getElementById("playerType");
+const notice=document.getElementById("notice");
+
+head.style.display="none";
+body.style.display="none";
+type.innerHTML="";
+notice.textContent="Loading...";
+
+if(!username){
+notice.textContent="Enter a username.";
+return;
+}
+
+try{
+const res=await fetch(`https://api.mojang.com/users/profiles/minecraft/${username}`);
+
+if(res.status===200){
+const data=await res.json();
+const uuid=data.id;
+
+head.src=`https://crafatar.com/avatars/${uuid}?size=120&overlay`;
+body.src=`https://crafatar.com/renders/body/${uuid}?size=200&overlay`;
+
+head.style.display="inline-block";
+body.style.display="inline-block";
+type.innerHTML=`<span class="badge java">Java Player</span>`;
+notice.textContent="";
+}else{
+showBedrock();
+}
+}catch{
+showBedrock();
+}
+}
+
+function showBedrock(){
+document.getElementById("playerType").innerHTML=
+`<span class="badge bedrock">Bedrock Player</span>`;
+document.getElementById("notice").textContent=
+"Bedrock skins cannot be previewed on websites.";
+}
+
+let typed="";
+document.addEventListener("keydown",e=>{
+typed+=e.key.toLowerCase();
+if(typed.length>30)typed=typed.slice(-30);
+
+if(typed.includes("britsmp")){
+document.body.style.background=
+"linear-gradient(90deg,red,orange,yellow,green,blue,indigo,violet)";
+setTimeout(()=>{
+document.body.style.background="var(--dark)";
+},2000);
+}
+});
+</script>
+
+</body>
+</html>
